@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="section-head">
+    <h1>Products</h1>
+  </div>
+  <div class="filter-bar">
+    <a class="filter-chip {% if not category %}active{% endif %}" href="{{ url_for('products') }}">All</a>
+    {% for item in product_categories %}
+      <a class="filter-chip {% if category == item.value %}active{% endif %}" href="{{ url_for('products', category=item.value) }}">{{ item.label }}</a>
+    {% endfor %}
+  </div>
+  <div class="grid">
+    {% for product in products %}
+      <article class="card product-card">
+        <div class="product-media">
+          <img src="{{ resolve_product_image(product) }}" alt="{{ product.title }}">
+          <span class="media-overlay">View</span>
+        </div>
+        <div class="card-body">
+          <p class="meta">{{ product.category }}</p>
+          <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.title }}</a></h3>
+          <p class="muted">{{ product.description[:100] }}{% if product.description|length > 100 %}...{% endif %}</p>
+          <div class="product-footer">
+            <strong>₹{{ "%.2f"|format(product.price) }}</strong>
+            {% if current_user.is_authenticated and current_user.is_buyer %}
+              <form method="post" action="{{ url_for('cart_add', product_id=product.id) }}">
+                <button class="button button-small" type="submit">Add</button>
+              </form>
+            {% elif not current_user.is_authenticated %}
+              <a class="button button-small button-ghost" href="{{ url_for('login') }}">Buy</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <p>No products found.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

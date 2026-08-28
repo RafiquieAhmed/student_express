@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <h1>Seller orders</h1>
+  <div class="stack">
+    {% for item in items %}
+      <article class="card order-card">
+        <div class="section-head compact">
+          <div>
+            <h3>{{ item.product.title }}</h3>
+            <p class="muted">Order #{{ item.order_id }} - Buyer #{{ item.order.buyer_id }}</p>
+          </div>
+          <strong>₹{{ "%.2f"|format(item.line_total_cents / 100) }}</strong>
+        </div>
+        <p>Qty {{ item.quantity }} at ₹{{ "%.2f"|format(item.unit_price_cents / 100) }} each</p>
+      </article>
+    {% else %}
+      <p>No order items yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

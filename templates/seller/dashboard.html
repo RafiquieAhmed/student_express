@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Seller dashboard</p>
+      <h1 class="seller-dashboard-title">Manage products and orders</h1>
+    </div>
+    <a class="button" href="{{ url_for('seller_product_new') }}">New product</a>
+  </div>
+
+  <div class="section">
+    <h2>Your products</h2>
+    <div class="stack">
+      {% for product in products %}
+        <article class="card manage-row">
+          <div class="manage-product">
+            <div class="manage-thumb-wrap">
+              <img class="manage-thumb" src="{{ resolve_product_image(product) }}" alt="{{ product.title }}">
+              <span class="thumb-overlay">Edit</span>
+            </div>
+            <div>
+              <h3>{{ product.title }}</h3>
+              <p class="muted">{{ product.category }} - ₹{{ "%.2f"|format(product.price) }}</p>
+            </div>
+          </div>
+          <div class="row-actions">
+            <a class="button button-small button-ghost" href="{{ url_for('seller_product_edit', product_id=product.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('seller_product_delete', product_id=product.id) }}">
+              <button class="button button-small danger" type="submit">Delete</button>
+            </form>
+          </div>
+        </article>
+      {% else %}
+        <p>No products yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>Recent sales</h2>
+      <a href="{{ url_for('seller_orders') }}">View all</a>
+    </div>
+    <div class="stack">
+      {% for item in order_items %}
+        <article class="card manage-row">
+          <div>
+            <h3>{{ item.product.title }}</h3>
+            <p class="muted">Order #{{ item.order_id }} - Qty {{ item.quantity }}</p>
+          </div>
+          <strong>₹{{ "%.2f"|format(item.line_total_cents / 100) }}</strong>
+        </article>
+      {% else %}
+        <p>No sales yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

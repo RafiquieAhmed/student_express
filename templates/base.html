@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "Student Express" }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('index') }}">
+        <img class="brand-logo" src="{{ url_for('static', filename='logo.svg') }}" alt="" aria-hidden="true">
+        <span>Student Express</span>
+      </a>
+      <nav class="nav">
+        <a href="{{ url_for('products') }}">Shop</a>
+        {% if current_user.is_authenticated and current_user.is_seller %}
+          <a href="{{ url_for('seller_dashboard') }}">Seller Dashboard</a>
+        {% endif %}
+        {% if current_user.is_authenticated and current_user.is_buyer %}
+          <a href="{{ url_for('buyer_dashboard') }}">Buyer Dashboard</a>
+          <a href="{{ url_for('cart_view') }}">Cart <span class="badge">{{ cart_count }}</span></a>
+          <a href="{{ url_for('buyer_orders') }}">Orders</a>
+        {% endif %}
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Login</a>
+          <a class="button button-small" href="{{ url_for('register') }}">Create account</a>
+        {% endif %}
+      </nav>
+    </header>
+
+    <main class="page">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <section class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </section>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

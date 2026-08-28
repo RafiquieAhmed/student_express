@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card success-card">
+  <p class="eyebrow">Order placed</p>
+  <h1>Thanks, your order is confirmed.</h1>
+  <p class="muted">Order #{{ order.id }} was created on {{ order.created_at.strftime("%Y-%m-%d %H:%M") }}.</p>
+  <p><strong>Status:</strong> {{ order.status }}</p>
+  <p><strong>Total:</strong> ₹{{ "%.2f"|format(order.total_cents / 100) }}</p>
+
+  <div class="stack" style="margin: 1rem 0;">
+    {% for item in order.items %}
+      <div class="summary-row">
+        <span>{{ item.product.title }} x {{ item.quantity }}</span>
+        <strong>₹{{ "%.2f"|format(item.line_total_cents / 100) }}</strong>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="hero-actions">
+    <a class="button button-ghost" href="{{ url_for('buyer_orders') }}">View orders</a>
+    {% if order.status != 'cancelled' %}
+      <form method="post" action="{{ url_for('cancel_order', order_id=order.id) }}">
+        <button class="button danger" type="submit">Cancel order</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

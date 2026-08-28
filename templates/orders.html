@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <h1>Your orders</h1>
+  <div class="stack">
+    {% for order in orders %}
+      <article class="card order-card">
+        <div class="section-head compact">
+          <div>
+            <h3>Order #{{ order.id }}</h3>
+            <p class="muted">{{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</p>
+          </div>
+          <strong>₹{{ "%.2f"|format(order.total_cents / 100) }}</strong>
+        </div>
+        <p>Status: {{ order.status }}</p>
+        <p>Ship to: {{ order.shipping_name }}, {{ order.city }}, {{ order.country }}</p>
+        <div class="hero-actions">
+          <a class="button button-small button-ghost" href="{{ url_for('order_success', order_id=order.id) }}">View</a>
+          {% if order.status != 'cancelled' %}
+            <form method="post" action="{{ url_for('cancel_order', order_id=order.id) }}">
+              <button class="button button-small danger" type="submit">Cancel</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% else %}
+      <p>You have no orders yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

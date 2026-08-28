@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="section-head">
+    <h1>Your cart</h1>
+    <a href="{{ url_for('products') }}">Continue shopping</a>
+  </div>
+
+  <form method="post" action="{{ url_for('cart_update') }}">
+    <div class="stack">
+      {% for item in items %}
+        <article class="card cart-row">
+          <img src="{{ resolve_product_image(item.product) }}" alt="{{ item.product.title }}">
+          <div class="cart-info">
+            <h3>{{ item.product.title }}</h3>
+            <p class="muted">₹{{ "%.2f"|format(item.product.price) }} each</p>
+            <label>Quantity</label>
+            <input type="number" min="1" name="qty_{{ item.product.id }}" value="{{ item.quantity }}">
+          </div>
+          <div class="cart-summary">
+            <strong>₹{{ "%.2f"|format(item.line_total_cents / 100) }}</strong>
+            <button class="link-button" formaction="{{ url_for('cart_remove', product_id=item.product.id) }}" formmethod="post">Remove</button>
+          </div>
+        </article>
+      {% else %}
+        <p>Your cart is empty.</p>
+      {% endfor %}
+    </div>
+
+    {% if items %}
+      <div class="cart-totals card">
+        <div><span>Subtotal</span><strong>₹{{ "%.2f"|format(subtotal / 100) }}</strong></div>
+        <div><span>Shipping</span><strong>₹{{ "%.2f"|format(shipping / 100) }}</strong></div>
+        <div class="total"><span>Total</span><strong>₹{{ "%.2f"|format(total / 100) }}</strong></div>
+        <div class="cart-actions">
+          <button class="button button-ghost" type="submit">Update cart</button>
+          <a class="button" href="{{ url_for('checkout') }}">Checkout</a>
+        </div>
+      </div>
+    {% endif %}
+  </form>
+  {% if items %}
+    <form method="post" action="{{ url_for('cart_clear') }}" style="margin-top: 0.75rem;">
+      <button class="button danger" type="submit">Clear cart</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

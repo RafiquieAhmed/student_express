@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="detail-layout">
+  <img class="detail-image" src="{{ resolve_product_image(product) }}" alt="{{ product.title }}">
+  <div class="detail-panel card">
+    <p class="meta">{{ product.category }}</p>
+    <h1>{{ product.title }}</h1>
+    <p class="price">₹{{ "%.2f"|format(product.price) }}</p>
+    <p class="muted">{{ product.description }}</p>
+    <p><strong>Seller:</strong> {{ product.seller.name }}</p>
+
+    {% if current_user.is_authenticated and current_user.is_buyer %}
+      <form method="post" action="{{ url_for('cart_add', product_id=product.id) }}">
+        <button class="button" type="submit">Add to cart</button>
+      </form>
+    {% elif not current_user.is_authenticated %}
+      <a class="button" href="{{ url_for('login') }}">Log in to buy</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

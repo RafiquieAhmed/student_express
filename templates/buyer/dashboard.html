@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">Buyer dashboard</p>
+      <h1>Shop, track your cart, and manage orders</h1>
+    </div>
+    <div class="hero-actions">
+      <a class="button" href="{{ url_for('products') }}">Browse all products</a>
+      <a class="button button-ghost" href="{{ url_for('cart_view') }}">Open cart</a>
+    </div>
+  </div>
+
+  <div class="filter-bar filter-bar-spaced">
+    <a class="filter-chip {% if not category %}active{% endif %}" href="{{ url_for('buyer_dashboard') }}">All</a>
+    {% for item in product_categories %}
+      <a class="filter-chip {% if category == item.value %}active{% endif %}" href="{{ url_for('buyer_dashboard', category=item.value) }}">{{ item.label }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="hero" style="padding-top: 0;">
+  <div class="hero-card">
+    <div class="stat">
+      <strong>{{ cart_count }}</strong>
+      <span>Total items in your cart</span>
+    </div>
+      <div class="stat">
+        <strong>₹{{ "%.2f"|format(subtotal / 100) }}</strong>
+        <span>Cart subtotal</span>
+      </div>
+      <div class="stat">
+        <strong>{{ recent_orders|length }}</strong>
+        <span>Recent orders</span>
+      </div>
+    </div>
+
+    <div class="card detail-panel">
+      <p class="eyebrow">Quick checkout</p>
+      <h2 style="margin-top: 0;">Your cart total</h2>
+      <p class="price" style="font-size: 1.8rem;">₹{{ "%.2f"|format(total / 100) }}</p>
+      <p class="muted">Open your cart to update quantities or checkout when you are ready.</p>
+      <div class="hero-actions">
+        <a class="button" href="{{ url_for('cart_view') }}">Go to cart</a>
+        <a class="button button-ghost" href="{{ url_for('checkout') }}">Checkout</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Featured products</h2>
+    <a href="{{ url_for('products') }}">See all</a>
+  </div>
+  <div class="grid">
+    {% for product in products %}
+      <article class="card product-card">
+        <div class="product-media">
+          <img src="{{ resolve_product_image(product) }}" alt="{{ product.title }}">
+          <span class="media-overlay">Add</span>
+        </div>
+        <div class="card-body">
+          <p class="meta">{{ product.category }}</p>
+          <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.title }}</a></h3>
+          <p class="muted">{{ product.description[:90] }}{% if product.description|length > 90 %}...{% endif %}</p>
+          <div class="product-footer">
+            <strong>₹{{ "%.2f"|format(product.price) }}</strong>
+            <form method="post" action="{{ url_for('cart_add', product_id=product.id) }}">
+              <button class="button button-small" type="submit">Add to cart</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <p>No active products available right now.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Cart preview</h2>
+    <a href="{{ url_for('cart_view') }}">Manage cart</a>
+  </div>
+  <div class="stack">
+    {% for item in cart_items %}
+      <article class="card manage-row">
+        <div>
+          <h3>{{ item.product.title }}</h3>
+          <p class="muted">₹{{ "%.2f"|format(item.product.price) }} x {{ item.quantity }}</p>
+        </div>
+        <div class="row-actions">
+          <strong>₹{{ "%.2f"|format(item.line_total_cents / 100) }}</strong>
+          <form method="post" action="{{ url_for('cart_remove', product_id=item.product.id) }}">
+            <button class="button button-small danger" type="submit">Remove</button>
+          </form>
+        </div>
+      </article>
+    {% else %}
+      <p>Your cart is empty.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Recent orders</h2>
+    <a href="{{ url_for('buyer_orders') }}">View all</a>
+  </div>
+  <div class="stack">
+    {% for order in recent_orders %}
+      <article class="card manage-row">
+        <div>
+          <h3>Order #{{ order.id }}</h3>
+          <p class="muted">{{ order.created_at.strftime("%Y-%m-%d %H:%M") }} - {{ order.status }}</p>
+        </div>
+        <strong>₹{{ "%.2f"|format(order.total_cents / 100) }}</strong>
+      </article>
+    {% else %}
+      <p>You have not placed any orders yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

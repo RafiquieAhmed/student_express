@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-shell">
+  <form class="card auth-card wide" method="post" enctype="multipart/form-data">
+    <h1>{{ "Edit product" if mode == "edit" else "New product" }}</h1>
+    <label>Title</label>
+    <input type="text" name="title" value="{{ product.title if product else '' }}" required>
+    <label>Description</label>
+    <textarea name="description" rows="5" required>{{ product.description if product else '' }}</textarea>
+    <div class="two-col">
+      <div>
+        <label>Price</label>
+        <input type="number" step="0.01" min="0" name="price" value="{{ '%.2f'|format(product.price) if product else '0.00' }}" required>
+      </div>
+      <div>
+        <label>Category</label>
+        <select name="category" required>
+          {% for item in product_categories %}
+            <option value="{{ item.value }}" {% if product and product.category|lower == item.label|lower %}selected{% elif not product and loop.first %}selected{% endif %}>{{ item.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <label>Product image</label>
+    <div class="dropzone" data-dropzone>
+      <input type="file" name="image_file" accept="image/*,.jpg,.jpeg,.png,.gif,.webp" hidden data-file-input>
+      <div class="dropzone-inner">
+        <img class="dropzone-preview" src="{{ resolve_product_image(product) if product else resolve_product_image(None) }}" alt="Product preview" data-preview>
+        <div>
+          <strong>Drag and drop an image here</strong>
+          <p>or click to browse. JPG, JPEG, PNG, GIF, and WEBP are supported.</p>
+        </div>
+      </div>
+    </div>
+    <label class="checkbox">
+      <input type="checkbox" name="is_active" {% if not product or product.is_active %}checked{% endif %}>
+      Active listing
+    </label>
+    <button class="button" type="submit">Save</button>
+  </form>
+</section>
+<script>
+  (function () {
+    const dropzone = document.querySelector("[data-dropzone]");
+    if (!dropzone) return;
+    const input = dropzone.querySelector("[data-file-input]");
+    const preview = dropzone.querySelector("[data-preview]");
+
+    const setFile = (file) => {
+      if (!file) return;
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      input.files = transfer.files;
+      preview.src = URL.createObjectURL(file);
+    };
+
+    dropzone.addEventListener("click", () => input.click());
+    dropzone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      dropzone.classList.remove("dragover");
+      const file = event.dataTransfer.files && event.dataTransfer.files[0];
+      setFile(file);
+    });
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+      }
+    });
+  })();
+</script>
+{% endblock %}
